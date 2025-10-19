@@ -9,12 +9,9 @@ function App() {
     averageSaleAmount: ''
   });
   
-  const [results, setResults] = useState({
-    avalphaTechnologiesCommission: 0,
-    competitorCommission: 0
-  });
-
+  const [results, setResults] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -22,29 +19,54 @@ function App() {
       ...prev,
       [name]: value
     }));
+    setError('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // TODO: Replace with actual API call to backend
-    setTimeout(() => {
-      // Mock calculation for now
-      const localCommission = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.20;
-      const foreignCommission = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.35;
-      const avalphaTechnologiesTotal = localCommission + foreignCommission;
-      
-      const competitorLocal = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.02;
-      const competitorForeign = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.0755;
-      const competitorTotal = competitorLocal + competitorForeign;
-      
-      setResults({
-        avalphaTechnologiesCommission: avalphaTechnologiesTotal.toFixed(2),
-        competitorCommission: competitorTotal.toFixed(2)
+    setError('');
+
+    try {
+      const response = await fetch('https://localhost:5000/Commision', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          localSalesCount: parseInt(formData.localSalesCount) || 0,
+          foreignSalesCount: parseInt(formData.foreignSalesCount) || 0,
+          averageSaleAmount: parseFloat(formData.averageSaleAmount) || 0
+        })
       });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        if (errorData.errors) {
+          const errorMessages = Object.values(errorData.errors).flat();
+          setError(errorMessages.join(', '));
+        } else {
+          setError('Failed to calculate commission. Please check your inputs.');
+        }
+        setResults(null);
+        return;
+      }
+
+      const data = await response.json();
+      setResults(data);
+      
+    } catch (err) {
+      if (err.name === 'TypeError' && err.message.includes('fetch')) {
+        setError('Unable to connect to server. Please ensure the API is running at https://localhost:5000');
+      } else {
+        setError('An unexpected error occurred. Please try again.');
+      }
+      console.error('Error:', err);
+      setResults(null);
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (
@@ -71,6 +93,7 @@ function App() {
                   value={formData.localSalesCount}
                   onChange={handleInputChange}
                   placeholder="Enter number of local sales"
+                  min="0"
                   required
                 />
               </div>
@@ -84,6 +107,7 @@ function App() {
                   value={formData.foreignSalesCount}
                   onChange={handleInputChange}
                   placeholder="Enter number of foreign sales"
+                  min="0"
                   required
                 />
               </div>
@@ -98,9 +122,16 @@ function App() {
                   value={formData.averageSaleAmount}
                   onChange={handleInputChange}
                   placeholder="Enter average sale amount"
+                  min="0"
                   required
                 />
               </div>
+
+              {error && (
+                <div className="error-message">
+                  {error}
+                </div>
+              )}
 
               <button 
                 type="submit" 
@@ -114,35 +145,65 @@ function App() {
 
           <div className="results-section">
             <h3>Commission Results</h3>
-            <div className="results-grid">
-              <div className="result-card avalpha-card">
-                <div className="result-header">
-                  <h4>Avalpha Technologies</h4>
-                  <span className="commission-rates">Local: 20% | Foreign: 35%</span>
-                </div>
-                <div className="result-amount">
-                  £{results.avalphaTechnologiesCommission}
-                </div>
-              </div>
-              
-              <div className="result-card competitor-card">
-                <div className="result-header">
-                  <h4>Competitor</h4>
-                  <span className="commission-rates">Local: 2% | Foreign: 7.55%</span>
-                </div>
-                <div className="result-amount">
-                  £{results.competitorCommission}
-                </div>
-              </div>
-            </div>
             
-            {results.avalphaTechnologiesCommission > 0 && (
-              <div className="advantage-indicator">
-                <p className="advantage-text">
-                  Avalpha Technologies advantage: 
-                  <strong> £{(results.avalphaTechnologiesCommission - results.competitorCommission).toFixed(2)}</strong>
-                </p>
-              </div>
+            {!results && !error && (
+              <p className="no-results">Enter sales data and click Calculate to see results</p>
+            )}
+
+            {results && (
+              <>
+                <div className="results-grid">
+                  <div className="result-card avalpha-card">
+                    <div className="result-header">
+                      <h4>Avalpha Technologies</h4>
+                      <span className="commission-rates">Local: 20% | Foreign: 35%</span>
+                    </div>
+                    <div className="result-breakdown">
+                      <div className="breakdown-item">
+                        <span>Local Commission:</span>
+                        <span>£{results.avalphaLocal.toFixed(2)}</span>
+                      </div>
+                      <div className="breakdown-item">
+                        <span>Foreign Commission:</span>
+                        <span>£{results.avalphaForeign.toFixed(2)}</span>
+                      </div>
+                    </div>
+                    <div className="result-amount">
+                      £{results.avalphaTotal.toFixed(2)}
+                    </div>
+                  </div>
+                  
+                  <div className="result-card competitor-card">
+                    <div className="result-header">
+                      <h4>Competitor</h4>
+                      <span className="commission-rates">Local: 2% | Foreign: 7.55%</span>
+                    </div>
+                    <div className="result-breakdown">
+                      <div className="breakdown-item">
+                        <span>Local Commission:</span>
+                        <span>£{results.competitorLocal.toFixed(2)}</span>
+                      </div>
+                      <div className="breakdown-item">
+                        <span>Foreign Commission:</span>
+                        <span>£{results.competitorForeign.toFixed(2)}</span>
+                      </div>
+                    </div>
+                    <div className="result-amount">
+                      £{results.competitorTotal.toFixed(2)}
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="advantage-indicator">
+                  <p className="advantage-text">
+                    Avalpha Technologies Advantage: 
+                    <strong> £{(results.avalphaTotal - results.competitorTotal).toFixed(2)}</strong>
+                  </p>
+                  <p className="advantage-percentage">
+                    ({(((results.avalphaTotal - results.competitorTotal) / results.competitorTotal) * 100).toFixed(1)}% higher commission)
+                  </p>
+                </div>
+              </>
             )}
           </div>
         </div>

@@ -1,3 +1,5 @@
+using AvalphaTechnologies.CommissionCalculator.Models;
+using AvalphaTechnologies.CommissionCalculator.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AvalphaTechnologies.CommissionCalculator.Controllers
@@ -6,28 +8,23 @@ namespace AvalphaTechnologies.CommissionCalculator.Controllers
     [Route("[controller]")]
     public class CommisionController : ControllerBase
     {
-        [ProducesResponseType(typeof(CommissionCalculationResponse), 200)]
-        [HttpPost]
-        public IActionResult Calculate(CommissionCalculationRequest calculationRequest)
+        private readonly CommissionCalculatorService _service;
+
+        public CommisionController(CommissionCalculatorService service)
         {
-            return Ok(new CommissionCalculationResponse() { 
-                AvalphaTechnologiesCommissionAmount = 999,
-                CompetitorCommissionAmount = 100
-            });
+            _service = service;
         }
-    }
 
-    public class CommissionCalculationRequest
-    {
-        public int LocalSalesCount { get; set; }
-        public int ForeignSalesCount { get; set; }
-        public decimal AverageSaleAmount { get; set; }
-    }
+        [ProducesResponseType(typeof(CommissionCalculationResponse), 200)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
+        [HttpPost]
+        public IActionResult Calculate([FromBody] CommissionCalculationRequest request)
+        {
+            if (!ModelState.IsValid)
+                return ValidationProblem(ModelState);
 
-    public class CommissionCalculationResponse
-    {
-        public decimal AvalphaTechnologiesCommissionAmount { get; set; }
-
-        public decimal CompetitorCommissionAmount { get; set; }
+            var result = _service.Calculate(request);
+            return Ok(result);
+        }
     }
 }
