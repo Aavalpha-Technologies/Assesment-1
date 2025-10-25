@@ -1,0 +1,46 @@
+# Avalpha Technologies Commission Calculator
+
+## 1. How to Run
+
+### Backend (.NET API)
+1. Open terminal.
+
+2. Navigate to the API folder:
+   cd G:\Avalpha\jayraj701\api
+
+3.Build the project:
+    dotnet build AvalphaTechnologies.CommissionCalculator.csproj
+
+4.Run the API
+    dotnet run --project AvalphaTechnologies.CommissionCalculator.csproj
+
+5.API will be available at:
+    https://localhost:5000 
+
+6. Test endpoints using swagger:
+https://localhost:5000/swagger/index.html
+
+### Frontend (React)
+1.Navigate to react froontend folder
+
+2.Install dependencies:
+npm install
+
+3.Start the ddevelopment server:
+npm start
+
+4. React app will run at:
+http://localhost:3000/
+
+## 2. How to test
+### Backend (.NET API)
+1. Test valid input via swagger POST /commission.
+2.Test egde case:
+ a.Negative numbers should return 400 with error.
+ b.Very larger numbers should return 400 with error.
+
+ ### Frontend(react)
+ 1.Enter numbers in the formand click "Calculate commission".
+ 2.Check the results display correctly, formatted as currency.
+ 3.Try invalid numbers and ensure errors show on UI.
+ 
