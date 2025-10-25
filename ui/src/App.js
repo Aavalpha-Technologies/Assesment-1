@@ -15,6 +15,7 @@ function App() {
   });
 
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -27,25 +28,58 @@ function App() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // TODO: Replace with actual API call to backend
-    setTimeout(() => {
-      // Mock calculation for now
-      const localCommission = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.20;
-      const foreignCommission = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.35;
-      const avalphaTechnologiesTotal = localCommission + foreignCommission;
-      
-      const competitorLocal = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.02;
-      const competitorForeign = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.0755;
-      const competitorTotal = competitorLocal + competitorForeign;
-      
-      setResults({
-        avalphaTechnologiesCommission: avalphaTechnologiesTotal.toFixed(2),
-        competitorCommission: competitorTotal.toFixed(2)
-      });
+    setError('');
+
+    if (
+      Number(formData.localSalesCount) < 0 || 
+      Number(formData.foreignSalesCount) < 0 || 
+      Number(formData.averageSaleAmount) < 0
+    ) {
+      setError('Values cannot be negative.');
       setIsLoading(false);
-    }, 1000);
+      return;
+    }
+
+    const maxValue = 1000000; // sensible upper bound
+    if (
+      Number(formData.localSalesCount) > maxValue ||
+      Number(formData.foreignSalesCount) > maxValue ||
+      Number(formData.averageSaleAmount) > maxValue
+    ) {
+      setError(`Values cannot exceed ${maxValue}. Please enter reasonable numbers.`);
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      const response = await fetch('https://localhost:5000/Commission', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          localSalesCount: Number(formData.localSalesCount),
+          foreignSalesCount: Number(formData.foreignSalesCount),
+          averageSaleAmount: Number(formData.averageSaleAmount)
+        })
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(errText || 'Failed to calculate commission');
+      }
+
+      const data = await response.json();
+      setResults({
+        avalphaTechnologiesCommission: data.avalphaTechnologiesCommissionAmount.toFixed(2),
+        competitorCommission: data.competitorCommissionAmount.toFixed(2)
+      });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
+
+  const formatCurrency = (amount) => `£${Number(amount).toFixed(2)}`;
 
   return (
     <div className="App">
@@ -71,6 +105,8 @@ function App() {
                   value={formData.localSalesCount}
                   onChange={handleInputChange}
                   placeholder="Enter number of local sales"
+                  min="0"
+                  max="1000000"
                   required
                 />
               </div>
@@ -84,7 +120,9 @@ function App() {
                   value={formData.foreignSalesCount}
                   onChange={handleInputChange}
                   placeholder="Enter number of foreign sales"
-                  required
+                  min="0"
+                  max="1000000"
+                  required  
                 />
               </div>
               
@@ -98,6 +136,8 @@ function App() {
                   value={formData.averageSaleAmount}
                   onChange={handleInputChange}
                   placeholder="Enter average sale amount"
+                  min="0"
+                  max="1000000"
                   required
                 />
               </div>
@@ -110,6 +150,8 @@ function App() {
                 {isLoading ? 'Calculating...' : 'Calculate Commission'}
               </button>
             </form>
+
+            {error && <p style={{ color: 'red' }}>{error}</p>}
           </div>
 
           <div className="results-section">
@@ -121,7 +163,7 @@ function App() {
                   <span className="commission-rates">Local: 20% | Foreign: 35%</span>
                 </div>
                 <div className="result-amount">
-                  £{results.avalphaTechnologiesCommission}
+                  {formatCurrency(results.avalphaTechnologiesCommission)}
                 </div>
               </div>
               
@@ -131,7 +173,7 @@ function App() {
                   <span className="commission-rates">Local: 2% | Foreign: 7.55%</span>
                 </div>
                 <div className="result-amount">
-                  £{results.competitorCommission}
+                  {formatCurrency(results.competitorCommission)}
                 </div>
               </div>
             </div>
@@ -140,7 +182,9 @@ function App() {
               <div className="advantage-indicator">
                 <p className="advantage-text">
                   Avalpha Technologies advantage: 
-                  <strong> £{(results.avalphaTechnologiesCommission - results.competitorCommission).toFixed(2)}</strong>
+                  <strong> 
+                    {formatCurrency(Math.max(0, results.avalphaTechnologiesCommission - results.competitorCommission))}
+                  </strong>
                 </p>
               </div>
             )}
