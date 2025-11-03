@@ -1,4 +1,3 @@
-
 namespace AvalphaTechnologies.CommissionCalculator
 {
     public class Program
@@ -7,10 +6,20 @@ namespace AvalphaTechnologies.CommissionCalculator
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            // Add CORS (dev only)
+            var corsPolicyName = "LocalReactDev";
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy(corsPolicyName, policy =>
+                {
+                    policy.WithOrigins("http://localhost:3000") // React dev server origin
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
+            });
 
+            // Add services to the container.
             builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
@@ -25,8 +34,10 @@ namespace AvalphaTechnologies.CommissionCalculator
 
             app.UseHttpsRedirection();
 
-            app.UseAuthorization();
+            // IMPORTANT: UseCors must come BEFORE UseAuthorization() and MapControllers()
+            app.UseCors(corsPolicyName);
 
+            app.UseAuthorization();
 
             app.MapControllers();
 

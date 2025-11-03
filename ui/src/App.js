@@ -24,28 +24,54 @@ function App() {
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    
-    // TODO: Replace with actual API call to backend
-    setTimeout(() => {
-      // Mock calculation for now
-      const localCommission = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.20;
-      const foreignCommission = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.35;
-      const avalphaTechnologiesTotal = localCommission + foreignCommission;
-      
-      const competitorLocal = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.02;
-      const competitorForeign = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.0755;
-      const competitorTotal = competitorLocal + competitorForeign;
-      
-      setResults({
-        avalphaTechnologiesCommission: avalphaTechnologiesTotal.toFixed(2),
-        competitorCommission: competitorTotal.toFixed(2)
-      });
-      setIsLoading(false);
-    }, 1000);
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
+
+  // basic client-side validation
+  if (!formData.localSalesCount || !formData.foreignSalesCount || !formData.averageSaleAmount) {
+    alert("Please fill all fields.");
+    setIsLoading(false);
+    return;
+  }
+
+  const payload = {
+    LocalSalesCount: Number(formData.localSalesCount),
+    ForeignSalesCount: Number(formData.foreignSalesCount),
+    AverageSaleAmount: Number(formData.averageSaleAmount)
   };
+
+  try {
+    const resp = await fetch("https://localhost:5000/Commision/calculate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (!resp.ok) {
+      // Attempt to read structured error (if backend returns { errors: [...] })
+      let body = null;
+      try { body = await resp.json(); } catch { /* ignore parse errors */ }
+      const errMsg = body?.errors ? body.errors.join("; ") : `Server responded with ${resp.status}`;
+      throw new Error(errMsg);
+    }
+
+    const data = await resp.json();
+
+    // backend returns numbers; format to 2 decimals for UI consistency
+    setResults({
+      avalphaTechnologiesCommission: Number(data.avalphaTechnologiesCommissionAmount).toFixed(2),
+      competitorCommission: Number(data.competitorCommissionAmount).toFixed(2)
+    });
+  } catch (err) {
+    // show friendly error
+    alert("Error: " + (err.message || "Unable to calculate commission"));
+    console.error(err);
+  } finally {
+    setIsLoading(false);
+  }
+};
+
 
   return (
     <div className="App">
