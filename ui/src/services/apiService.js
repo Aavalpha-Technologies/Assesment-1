@@ -1,6 +1,6 @@
 import axios from "axios";
 
-// ✅ Base API configuration
+//  Base API configuration
 const api = axios.create({
   baseURL: "https://localhost:5000/api", // 🔹 Replace with your actual API base URL
   headers: {
@@ -8,7 +8,7 @@ const api = axios.create({
   },
 });
 
-// ✅ Automatically attach JWT token (if stored in localStorage)
+//  Automatically attach JWT token (if stored in localStorage)
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
@@ -20,7 +20,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// ✅ Handle API errors globally
+//  Handle API errors globally
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -34,7 +34,7 @@ api.interceptors.response.use(
   }
 );
 
-// ✅ Generic CRUD methods for easy use
+//  Generic CRUD methods for easy use
 const apiService = {
   get: (url, params = {}) => api.get(url, { params }),
   post: (url, data) => api.post(url, data),

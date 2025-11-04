@@ -9,10 +9,10 @@ namespace AvalphaTechnologies.CommissionCalculator.Services
 
     public class CommissionService : ICommissionService
     {
-        private const decimal AvalphaLocalRate = 0.05m;
-        private const decimal AvalphaForeignRate = 0.07m;
-        private const decimal CompetitorLocalRate = 0.06m;
-        private const decimal CompetitorForeignRate = 0.08m;
+        private const decimal AvalphaLocalRate = 0.2m;
+        private const decimal AvalphaForeignRate = 0.35m;
+        private const decimal CompetitorLocalRate = 0.02m;
+        private const decimal CompetitorForeignRate = 0.0755m;
 
         public CommissionCalculationResponse CalculateCommission(CommissionCalculationRequest request)
         {
