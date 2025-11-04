@@ -1,19 +1,46 @@
+using AvalphaTechnologies.CommissionCalculator.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace AvalphaTechnologies.CommissionCalculator.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
-    public class CommisionController : ControllerBase
+    [Route("api/[controller]")]
+    public class CommissionController : ControllerBase
     {
-        [ProducesResponseType(typeof(CommissionCalculationResponse), 200)]
-        [HttpPost]
-        public IActionResult Calculate(CommissionCalculationRequest calculationRequest)
+        private readonly ICommissionService _commissionService;
+        private readonly ILogger<CommissionController> _logger;
+
+        public CommissionController(ICommissionService commissionService, ILogger<CommissionController> logger)
         {
-            return Ok(new CommissionCalculationResponse() { 
-                AvalphaTechnologiesCommissionAmount = 999,
-                CompetitorCommissionAmount = 100
-            });
+            _commissionService = commissionService;
+            _logger = logger;
+        }
+
+        [HttpPost]
+        [ProducesResponseType(typeof(CommissionCalculationResponse), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public IActionResult Calculate([FromBody] CommissionCalculationRequest calculationRequest)
+        {
+            if (calculationRequest == null)
+                return BadRequest("Invalid request. Please provide valid data.");
+            
+            try
+            {
+                var result = _commissionService.CalculateCommission(calculationRequest);
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogWarning(ex, "Validation failed during commission calculation.");
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred during commission calculation.");
+                return StatusCode(500, "An internal server error occurred.");
+            }
         }
     }
 
@@ -27,7 +54,6 @@ namespace AvalphaTechnologies.CommissionCalculator.Controllers
     public class CommissionCalculationResponse
     {
         public decimal AvalphaTechnologiesCommissionAmount { get; set; }
-
         public decimal CompetitorCommissionAmount { get; set; }
     }
 }
