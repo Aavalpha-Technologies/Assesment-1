@@ -1,57 +1,89 @@
-import logo from './logo.png';
-import './App.css';
-import { useState } from 'react';
+import logo from "./logo.png";
+import "./App.css";
+import { useState } from "react";
 
 function App() {
   const [formData, setFormData] = useState({
-    localSalesCount: '',
-    foreignSalesCount: '',
-    averageSaleAmount: ''
+    localSalesCount: "",
+    foreignSalesCount: "",
+    averageSaleAmount: "",
   });
-  
+
   const [results, setResults] = useState({
     avalphaTechnologiesCommission: 0,
-    competitorCommission: 0
+    competitorCommission: 0,
   });
 
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // TODO: Replace with actual API call to backend
-    setTimeout(() => {
-      // Mock calculation for now
-      const localCommission = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.20;
-      const foreignCommission = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.35;
-      const avalphaTechnologiesTotal = localCommission + foreignCommission;
-      
-      const competitorLocal = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.02;
-      const competitorForeign = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.0755;
-      const competitorTotal = competitorLocal + competitorForeign;
-      
-      setResults({
-        avalphaTechnologiesCommission: avalphaTechnologiesTotal.toFixed(2),
-        competitorCommission: competitorTotal.toFixed(2)
-      });
+    setError("");
+
+    if (
+      formData.localSalesCount < 0 ||
+      formData.foreignSalesCount < 0 ||
+      formData.averageSaleAmount <= 0
+    ) {
+      setError("Please enter valid positive values.");
       setIsLoading(false);
-    }, 1000);
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/Commision/calculate",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            localSalesCount: Number(formData.localSalesCount),
+            foreignSalesCount: Number(formData.foreignSalesCount),
+            averageSaleAmount: Number(formData.averageSaleAmount),
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        const err = await response.json();
+        setError(err.error || "Calculation failed");
+        setIsLoading(false);
+        return;
+      }
+
+      const data = await response.json();
+
+      setResults({
+        avalphaTechnologiesCommission:
+          data.avalphaTechnologiesCommissionAmount.toFixed(2),
+        competitorCommission: data.competitorCommissionAmount.toFixed(2),
+      });
+    } catch (err) {
+      setError("Network error. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="App">
       <header className="App-header">
         <div className="logo-container">
-          <img src={logo} className="App-logo" alt="Avalpha Technologies Logo" />
+          <img
+            src={logo}
+            className="App-logo"
+            alt="Avalpha Technologies Logo"
+          />
           <h1 className="company-title">Avalpha Technologies</h1>
           <h2 className="app-subtitle">Commission Calculator</h2>
         </div>
@@ -64,8 +96,8 @@ function App() {
             <form onSubmit={handleSubmit} className="calculator-form">
               <div className="form-group">
                 <label htmlFor="localSalesCount">Local Sales Count</label>
-                <input 
-                  type="number" 
+                <input
+                  type="number"
                   id="localSalesCount"
                   name="localSalesCount"
                   value={formData.localSalesCount}
@@ -77,8 +109,8 @@ function App() {
 
               <div className="form-group">
                 <label htmlFor="foreignSalesCount">Foreign Sales Count</label>
-                <input 
-                  type="number" 
+                <input
+                  type="number"
                   id="foreignSalesCount"
                   name="foreignSalesCount"
                   value={formData.foreignSalesCount}
@@ -87,11 +119,13 @@ function App() {
                   required
                 />
               </div>
-              
+
               <div className="form-group">
-                <label htmlFor="averageSaleAmount">Average Sale Amount (£)</label>
-                <input 
-                  type="number" 
+                <label htmlFor="averageSaleAmount">
+                  Average Sale Amount (£)
+                </label>
+                <input
+                  type="number"
                   step="0.01"
                   id="averageSaleAmount"
                   name="averageSaleAmount"
@@ -102,45 +136,59 @@ function App() {
                 />
               </div>
 
-              <button 
-                type="submit" 
-                className={`calculate-btn ${isLoading ? 'loading' : ''}`}
+              <button
+                type="submit"
+                className={`calculate-btn ${isLoading ? "loading" : ""}`}
                 disabled={isLoading}
               >
-                {isLoading ? 'Calculating...' : 'Calculate Commission'}
+                {isLoading ? "Calculating..." : "Calculate Commission"}
               </button>
+
+              {error && <p className="error-msg">{error}</p>}
             </form>
           </div>
 
           <div className="results-section">
             <h3>Commission Results</h3>
+
             <div className="results-grid">
               <div className="result-card avalpha-card">
                 <div className="result-header">
                   <h4>Avalpha Technologies</h4>
-                  <span className="commission-rates">Local: 20% | Foreign: 35%</span>
+                  <span className="commission-rates">
+                    Local: 4% | Foreign: 6%
+                  </span>
                 </div>
                 <div className="result-amount">
                   £{results.avalphaTechnologiesCommission}
                 </div>
               </div>
-              
+
               <div className="result-card competitor-card">
                 <div className="result-header">
                   <h4>Competitor</h4>
-                  <span className="commission-rates">Local: 2% | Foreign: 7.55%</span>
+                  <span className="commission-rates">
+                    Local: 5% | Foreign: 7%
+                  </span>
                 </div>
                 <div className="result-amount">
                   £{results.competitorCommission}
                 </div>
               </div>
             </div>
-            
+
             {results.avalphaTechnologiesCommission > 0 && (
               <div className="advantage-indicator">
                 <p className="advantage-text">
-                  Avalpha Technologies advantage: 
-                  <strong> £{(results.avalphaTechnologiesCommission - results.competitorCommission).toFixed(2)}</strong>
+                  Avalpha Benefits You By:
+                  <strong>
+                    {" "}
+                    £
+                    {(
+                      results.avalphaTechnologiesCommission -
+                      results.competitorCommission
+                    ).toFixed(2)}
+                  </strong>
                 </p>
               </div>
             )}
