@@ -12,7 +12,7 @@ namespace AvalphaTechnologies.CommissionCalculator.Controllers
         {
             return Ok(new CommissionCalculationResponse() { 
                 AvalphaTechnologiesCommissionAmount = 999,
-                CompetitorCommissionAmount = 100
+                CompetitorCommissionAmount = 10
             });
         }
     }
