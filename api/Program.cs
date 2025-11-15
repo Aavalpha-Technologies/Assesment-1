@@ -1,4 +1,6 @@
 
+using AvalphaTechnologies.CommissionCalculator.Services;
+
 namespace AvalphaTechnologies.CommissionCalculator
 {
     public class Program
@@ -13,7 +15,7 @@ namespace AvalphaTechnologies.CommissionCalculator
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
-
+            builder.Services.AddScoped<ICommissionService, CommissionServices>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
