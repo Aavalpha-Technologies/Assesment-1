@@ -24,28 +24,45 @@ function App() {
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    
-    // TODO: Replace with actual API call to backend
-    setTimeout(() => {
-      // Mock calculation for now
-      const localCommission = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.20;
-      const foreignCommission = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.35;
-      const avalphaTechnologiesTotal = localCommission + foreignCommission;
-      
-      const competitorLocal = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.02;
-      const competitorForeign = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.0755;
-      const competitorTotal = competitorLocal + competitorForeign;
-      
-      setResults({
-        avalphaTechnologiesCommission: avalphaTechnologiesTotal.toFixed(2),
-        competitorCommission: competitorTotal.toFixed(2)
-      });
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
+
+  try {
+    const response = await fetch("http://localhost:5000/api/Commission/calculate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        localSalesCount: Number(formData.localSalesCount),
+        foreignSalesCount: Number(formData.foreignSalesCount),
+        averageSaleAmount: Number(formData.averageSaleAmount)
+      })
+    });
+    console.log(response);
+    if (!response.ok) {
+      const errorText = await response.text();
+      alert("Server Error: " + errorText);
       setIsLoading(false);
-    }, 1000);
-  };
+      return;
+    }
+
+    const data = await response.json();
+
+    setResults({
+      avalphaTechnologiesCommission: data.avalphaTechnologiesCommissionAmount.toFixed(2),
+      competitorCommission: data.competitorCommissionAmount.toFixed(2)
+    });
+
+  } catch (error) {
+    console.error("API call failed:", error);
+    alert("Failed to connect to the API. Check backend is running.");
+  }
+
+  setIsLoading(false);
+};
+
 
   return (
     <div className="App">
