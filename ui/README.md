@@ -1,70 +1,84 @@
-# Getting Started with Create React App
+How to Run
+Backend (.NET API)
+cd api
+dotnet restore
+dotnet build
+dotnet run
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
-## Available Scripts
+API URL: https://localhost:44358/
 
-In the project directory, you can run:
+Swagger: https://localhost:44358/swagger
 
-### `npm start`
+Frontend (React)
+cd ui
+npm install
+npm start
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Browser URL: http://localhost:3000
 
-### `npm test`
+How to Test
+Backend (xUnit)
+cd api
+dotnet test
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
 
-### `npm run build`
+Tests:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Correct commission calculation
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Negative input validation
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Extremely large input validation
 
-### `npm run eject`
+Frontend (Jest + React Testing Library)
+cd ui
+npm test
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Tests:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Form input validation
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+API call success/failure
 
-## Learn More
+Results rendering
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Loading state
 
-To learn React, check out the [React documentation](https://reactjs.org/).
 
-### Code Splitting
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Design Decisions & Trade-offs
 
-### Analyzing the Bundle Size
+Layered Architecture
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Controller: HTTP requests & validation
 
-### Making a Progressive Web App
+Service: Business logic
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+Models/DTOs: Separate API contract from internal logic
 
-### Advanced Configuration
+Dependency Injection
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+ICommissionService injected into the controller for testability & loose coupling
 
-### Deployment
+Validation
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+Backend enforces:
 
-### `npm run build` fails to minify
+Non-negative numbers
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Maximum limits for large inputs
+
+Returns 400 Bad Request with messages
+
+Frontend-Backend Separation
+
+React handles UI, loading state, validation alerts
+
+Backend handles strict calculation & validation
+
+Commission Rates
+
+Hardcoded rates for simplicity (configurable in the future)

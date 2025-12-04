@@ -1,50 +1,30 @@
-import logo from './logo.png';
-import './App.css';
-import { useState } from 'react';
+import { useState } from "react";
+import "./App.css";
+import logo from "./logo.png";
+import CalculatorForm from "./components/CalculatorForm";
+import Results from "./components/Results";
+import { calculateCommission } from "./services/commissionApi";
 
 function App() {
-  const [formData, setFormData] = useState({
-    localSalesCount: '',
-    foreignSalesCount: '',
-    averageSaleAmount: ''
-  });
-  
+  const [error, setError] = useState("");
   const [results, setResults] = useState({
-    avalphaTechnologiesCommission: 0,
-    competitorCommission: 0
-  });
+  avalphaTechnologiesCommissionAmount: 0,
+  competitorCommissionAmount: 0
+});
 
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    
-    // TODO: Replace with actual API call to backend
-    setTimeout(() => {
-      // Mock calculation for now
-      const localCommission = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.20;
-      const foreignCommission = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.35;
-      const avalphaTechnologiesTotal = localCommission + foreignCommission;
-      
-      const competitorLocal = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.02;
-      const competitorForeign = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.0755;
-      const competitorTotal = competitorLocal + competitorForeign;
-      
-      setResults({
-        avalphaTechnologiesCommission: avalphaTechnologiesTotal.toFixed(2),
-        competitorCommission: competitorTotal.toFixed(2)
+  const handleCalculation = async (formData) => {
+    setError("");
+    try {
+      const response = await calculateCommission({
+        localSalesCount: Number(formData.localSalesCount),
+        foreignSalesCount: Number(formData.foreignSalesCount),
+        averageSaleAmount: Number(formData.averageSaleAmount)
       });
-      setIsLoading(false);
-    }, 1000);
+      setResults(response);
+    } catch (err) {
+      setResults(null);
+      setError(err.message);
+    }
   };
 
   return (
@@ -58,98 +38,16 @@ function App() {
       </header>
 
       <main className="main-content">
+          {error && <div className="error-message">{error}</div>}
+
         <div className="calculator-container">
-          <div className="form-section">
-            <h3>Sales Information</h3>
-            <form onSubmit={handleSubmit} className="calculator-form">
-              <div className="form-group">
-                <label htmlFor="localSalesCount">Local Sales Count</label>
-                <input 
-                  type="number" 
-                  id="localSalesCount"
-                  name="localSalesCount"
-                  value={formData.localSalesCount}
-                  onChange={handleInputChange}
-                  placeholder="Enter number of local sales"
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="foreignSalesCount">Foreign Sales Count</label>
-                <input 
-                  type="number" 
-                  id="foreignSalesCount"
-                  name="foreignSalesCount"
-                  value={formData.foreignSalesCount}
-                  onChange={handleInputChange}
-                  placeholder="Enter number of foreign sales"
-                  required
-                />
-              </div>
-              
-              <div className="form-group">
-                <label htmlFor="averageSaleAmount">Average Sale Amount (£)</label>
-                <input 
-                  type="number" 
-                  step="0.01"
-                  id="averageSaleAmount"
-                  name="averageSaleAmount"
-                  value={formData.averageSaleAmount}
-                  onChange={handleInputChange}
-                  placeholder="Enter average sale amount"
-                  required
-                />
-              </div>
-
-              <button 
-                type="submit" 
-                className={`calculate-btn ${isLoading ? 'loading' : ''}`}
-                disabled={isLoading}
-              >
-                {isLoading ? 'Calculating...' : 'Calculate Commission'}
-              </button>
-            </form>
-          </div>
-
-          <div className="results-section">
-            <h3>Commission Results</h3>
-            <div className="results-grid">
-              <div className="result-card avalpha-card">
-                <div className="result-header">
-                  <h4>Avalpha Technologies</h4>
-                  <span className="commission-rates">Local: 20% | Foreign: 35%</span>
-                </div>
-                <div className="result-amount">
-                  £{results.avalphaTechnologiesCommission}
-                </div>
-              </div>
-              
-              <div className="result-card competitor-card">
-                <div className="result-header">
-                  <h4>Competitor</h4>
-                  <span className="commission-rates">Local: 2% | Foreign: 7.55%</span>
-                </div>
-                <div className="result-amount">
-                  £{results.competitorCommission}
-                </div>
-              </div>
-            </div>
-            
-            {results.avalphaTechnologiesCommission > 0 && (
-              <div className="advantage-indicator">
-                <p className="advantage-text">
-                  Avalpha Technologies advantage: 
-                  <strong> £{(results.avalphaTechnologiesCommission - results.competitorCommission).toFixed(2)}</strong>
-                </p>
-              </div>
-            )}
-          </div>
+          <CalculatorForm onCalculate={handleCalculation} />
+          <Results data={results} />
         </div>
       </main>
 
       <footer className="App-footer">
-        <p>&copy; 2025 Avalpha Technologies. All rights reserved.</p>
+        © 2025 Avalpha Technologies
       </footer>
     </div>
   );
