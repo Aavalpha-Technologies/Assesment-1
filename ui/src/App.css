@@ -73,6 +73,17 @@
   padding-bottom: 0.5rem;
 }
 
+.error-message {
+  padding: 1rem;
+  background-color: #fee2e2;
+  border-left: 5px solid #ef4444;
+  border-radius: 8px;
+  color: #991b1b;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+
 .calculator-form {
   display: flex;
   flex-direction: column;
