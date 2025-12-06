@@ -1,0 +1,6 @@
+@CommissionCalculator_HostAddress = http://localhost:5232
+
+GET {{CommissionCalculator_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
