@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using AvalphaTechnologies.CommissionCalculator.Services;
 
 namespace AvalphaTechnologies.CommissionCalculator.Controllers
 {
@@ -6,6 +7,13 @@ namespace AvalphaTechnologies.CommissionCalculator.Controllers
     [Route("[controller]")]
     public class CommisionController : ControllerBase
     {
+        private readonly ICommissionCalculatorService _calculatorService;
+
+        public CommisionController(ICommissionCalculatorService calculatorService)
+        {
+            _calculatorService = calculatorService;
+        }
+
         [ProducesResponseType(typeof(CommissionCalculationResponse), 200)]
         [ProducesResponseType(400)]
         [HttpPost]
@@ -27,20 +35,16 @@ namespace AvalphaTechnologies.CommissionCalculator.Controllers
             if (calculationRequest.LocalSalesCount > 1000000 || calculationRequest.ForeignSalesCount > 1000000)
                 return BadRequest(new { error = "Sales count exceeds maximum allowed value (1,000,000)" });
 
-            // Avalpha Technologies commission
-            decimal avalphaTechnologiesCommission = 
-                (calculationRequest.LocalSalesCount * calculationRequest.AverageSaleAmount * 0.20m) +
-                (calculationRequest.ForeignSalesCount * calculationRequest.AverageSaleAmount * 0.35m);
-
-            // Competitor commission
-            decimal competitorCommission =
-                (calculationRequest.LocalSalesCount * calculationRequest.AverageSaleAmount * 0.02m) +
-                (calculationRequest.ForeignSalesCount * calculationRequest.AverageSaleAmount * 0.0755m);
+            // Calculate commissions using service
+            var (avalphaTechnologies, competitor) = _calculatorService.CalculateCommissions(
+                calculationRequest.LocalSalesCount,
+                calculationRequest.ForeignSalesCount,
+                calculationRequest.AverageSaleAmount);
 
             return Ok(new CommissionCalculationResponse()
             {
-                AvalphaTechnologiesCommissionAmount = Math.Round(avalphaTechnologiesCommission, 2),
-                CompetitorCommissionAmount = Math.Round(competitorCommission, 2)
+                AvalphaTechnologiesCommissionAmount = avalphaTechnologies,
+                CompetitorCommissionAmount = competitor
             });
         }
     }
