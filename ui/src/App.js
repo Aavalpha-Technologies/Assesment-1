@@ -25,27 +25,42 @@ function App() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    
-    // TODO: Replace with actual API call to backend
-    setTimeout(() => {
-      // Mock calculation for now
-      const localCommission = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.20;
-      const foreignCommission = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.35;
-      const avalphaTechnologiesTotal = localCommission + foreignCommission;
-      
-      const competitorLocal = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.02;
-      const competitorForeign = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.0755;
-      const competitorTotal = competitorLocal + competitorForeign;
-      
-      setResults({
-        avalphaTechnologiesCommission: avalphaTechnologiesTotal.toFixed(2),
-        competitorCommission: competitorTotal.toFixed(2)
-      });
-      setIsLoading(false);
-    }, 1000);
-  };
+  e.preventDefault();
+  setIsLoading(true);
+
+  try {
+    const response = await fetch('https://localhost:5000/api/Commission/calculate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        localSalesCount: Number(formData.localSalesCount),
+        foreignSalesCount: Number(formData.foreignSalesCount),
+        averageSaleAmount: Number(formData.averageSaleAmount)
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch commission data from backend');
+    }
+
+    const data = await response.json();
+
+    // Update state with backend response
+    setResults({
+      avalphaTechnologiesCommission: data.avalphaCommission.total.toFixed(2),
+      competitorCommission: data.competitorCommission.total.toFixed(2)
+    });
+  } catch (error) {
+    console.error('API error:', error);
+    alert('Something went wrong while fetching data from backend');
+  } finally {
+    setIsLoading(false);
+  }
+};
+
 
   return (
     <div className="App">
