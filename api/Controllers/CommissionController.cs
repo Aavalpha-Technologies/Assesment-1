@@ -18,9 +18,8 @@ namespace AvalphaTechnologies.CommissionCalculator.Controllers
             _logger = logger;
         }
 
-        [ProducesResponseType(typeof(CommissionCalculationResponse), 200)]
         [HttpPost]
-        public IActionResult Calculate(CommissionCalculationRequest calculationRequest)
+        public IActionResult Calculate([FromBody] CommissionCalculationRequest calculationRequest)
         {
             _logger.LogInformation("Commission calculation request received {@Request}", calculationRequest);
 
@@ -29,11 +28,13 @@ namespace AvalphaTechnologies.CommissionCalculator.Controllers
             {
                 return BadRequest(new { error = validationError });
             }
+
             var result = _commisssionService.Calculate(calculationRequest);
 
             _logger.LogInformation("Commission calculation completed {@Response}", result);
 
-            return Ok(new { message = "Results fetched successfully",result });
+            return Ok(result);
         }
+
     }
 }

@@ -23,9 +23,9 @@ namespace AvalphaTechnologies.CommissionCalculator
                 options.AddPolicy("AllowedReactApp",
                     policy => policy.WithOrigins(allowedOrigins)
                                     .AllowAnyHeader()
-                                    .AllowAnyMethod());
+                                    .AllowAnyMethod()
+                                    .AllowCredentials());
             });
-
 
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
@@ -43,8 +43,8 @@ namespace AvalphaTechnologies.CommissionCalculator
             builder.Host.UseSerilog();
 
             var app = builder.Build();
-
             app.UseCors("AllowedReactApp");
+
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
