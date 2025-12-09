@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\avalpha.models\avalpha.models.csproj" />
+  </ItemGroup>
+
 </Project>
