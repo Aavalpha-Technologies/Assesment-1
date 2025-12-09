@@ -14,10 +14,10 @@ namespace UnitTestingCommissionProject
         {
             var settings = new CommissionRateSettings
             {
-                AvalphaLocal = 20,
-                AvalphaForeign = 35,
-                CompetitorLocal = 2,
-                CompetitorForeign = 7.55m
+                AvalphaLocal = 0.20m,
+                AvalphaForeign = 0.35m,
+                CompetitorLocal = 0.02m,
+                CompetitorForeign = 0.0755m
             };
 
             var options = Options.Create(settings);
