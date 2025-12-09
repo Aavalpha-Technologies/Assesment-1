@@ -11,20 +11,28 @@ namespace AvalphaTechnologies.CommissionCalculator.Controllers
     public class CommissionController : ControllerBase
     {
         private readonly ICommissionService _commisssionService;
-        public CommissionController(ICommissionService commissionService) { 
+        private readonly ILogger<CommissionController> _logger;
+        public CommissionController(ICommissionService commissionService, ILogger<CommissionController> logger)
+        {
             _commisssionService = commissionService;
+            _logger = logger;
         }
 
         [ProducesResponseType(typeof(CommissionCalculationResponse), 200)]
         [HttpPost]
         public IActionResult Calculate(CommissionCalculationRequest calculationRequest)
         {
+            _logger.LogInformation("Commission calculation request received {@Request}", calculationRequest);
+
             var validationError = CommissionRequestValidator.Validate(calculationRequest);
             if (validationError != null)
             {
                 return BadRequest(new { error = validationError });
             }
             var result = _commisssionService.Calculate(calculationRequest);
+
+            _logger.LogInformation("Commission calculation completed {@Response}", result);
+
             return Ok(new { message = "Results fetched successfully",result });
         }
     }
