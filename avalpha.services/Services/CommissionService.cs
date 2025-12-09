@@ -1,22 +1,27 @@
 ﻿using avalpha.models.DTOs;
+using avalpha.models.POCO;
 using avalpha.models.Requests;
 using avalpha.models.Responses;
 using avalpha.services.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Microsoft.Extensions.Options;
 
 namespace avalpha.services.Services
 {
     public sealed class CommissionService : ICommissionService
     {
-        private const decimal AvalphaLocalRate = 0.20m;
-        private const decimal AvalphaForeignRate = 0.35m;
+        //private const decimal AvalphaLocalRate = 0.20m;
+        //private const decimal AvalphaForeignRate = 0.35m;
 
-        private const decimal CompetitorLocalRate = 0.02m;
-        private const decimal CompetitorForeignRate = 0.0755m;
+        //private const decimal CompetitorLocalRate = 0.02m;
+        //private const decimal CompetitorForeignRate = 0.0755m;
+
+
+        private readonly CommissionRateSettings _rates;
+
+        public CommissionService(IOptions<CommissionRateSettings> options)
+        {
+            _rates = options.Value;
+        }
 
         public CommissionCalculationResponse Calculate(CommissionCalculationRequest request)
         {
@@ -24,16 +29,16 @@ namespace avalpha.services.Services
                 request.LocalSalesCount,
                 request.ForeignSalesCount,
                 request.AverageSaleAmount,
-                AvalphaLocalRate,
-                AvalphaForeignRate
+               _rates.AvalphaLocal,
+                _rates.AvalphaForeign
             );
 
             var competitorBreakdown = CalculateBreakdown(
                 request.LocalSalesCount,
                 request.ForeignSalesCount,
                 request.AverageSaleAmount,
-                CompetitorLocalRate,
-                CompetitorForeignRate
+                 _rates.CompetitorLocal,
+                _rates.CompetitorForeign
             );
 
             return new CommissionCalculationResponse

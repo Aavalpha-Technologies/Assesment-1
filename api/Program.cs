@@ -1,4 +1,5 @@
 
+using avalpha.models.POCO;
 using avalpha.services.Interfaces;
 using avalpha.services.Services;
 
@@ -17,6 +18,7 @@ namespace AvalphaTechnologies.CommissionCalculator
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+            builder.Services.Configure<CommissionRateSettings>(builder.Configuration.GetSection("CommissionRates"));
 
             var app = builder.Build();
 
