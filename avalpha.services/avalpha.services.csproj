@@ -7,11 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Services\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\api\AvalphaTechnologies.CommissionCalculator.csproj" />
+    <ProjectReference Include="..\avalpha.models\avalpha.models.csproj" />
   </ItemGroup>
 
 </Project>

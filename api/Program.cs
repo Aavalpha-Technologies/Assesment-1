@@ -1,4 +1,7 @@
 
+using avalpha.services.Interfaces;
+using avalpha.services.Services;
+
 namespace AvalphaTechnologies.CommissionCalculator
 {
     public class Program
@@ -10,6 +13,7 @@ namespace AvalphaTechnologies.CommissionCalculator
             // Add services to the container.
 
             builder.Services.AddControllers();
+            builder.Services.AddScoped<ICommissionService, CommissionService>();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
