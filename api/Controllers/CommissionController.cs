@@ -1,6 +1,7 @@
 using avalpha.models.Requests;
 using avalpha.models.Responses;
 using avalpha.services.Interfaces;
+using avalpha.validators;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AvalphaTechnologies.CommissionCalculator.Controllers
@@ -18,6 +19,11 @@ namespace AvalphaTechnologies.CommissionCalculator.Controllers
         [HttpPost]
         public IActionResult Calculate(CommissionCalculationRequest calculationRequest)
         {
+            var validationError = CommissionRequestValidator.Validate(calculationRequest);
+            if (validationError != null)
+            {
+                return BadRequest(new { error = validationError });
+            }
             var result = _commisssionService.Calculate(calculationRequest);
             return Ok(new { message = "Results fetched successfully",result });
         }
