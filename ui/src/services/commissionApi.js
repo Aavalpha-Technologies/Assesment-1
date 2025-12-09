@@ -1,5 +1,4 @@
-const API_BASE_URL = "https://localhost:5000";
-
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 export const fetchCommission = async ({ localSalesCount, foreignSalesCount, averageSaleAmount }) => {
   try {
     const response = await fetch(`${API_BASE_URL}/Commission`, {
