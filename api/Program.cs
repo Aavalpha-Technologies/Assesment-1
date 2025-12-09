@@ -2,6 +2,8 @@
 using avalpha.models.POCO;
 using avalpha.services.Interfaces;
 using avalpha.services.Services;
+using AvalphaTechnologies.CommissionCalculator.Middleware;
+using Serilog;
 
 namespace AvalphaTechnologies.CommissionCalculator
 {
@@ -19,6 +21,16 @@ namespace AvalphaTechnologies.CommissionCalculator
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
             builder.Services.Configure<CommissionRateSettings>(builder.Configuration.GetSection("CommissionRates"));
+            builder.Configuration.AddJsonFile(
+                $"appsettings.{builder.Environment.EnvironmentName}.json",
+                optional: true,
+                reloadOnChange: true);
+
+            Log.Logger = new LoggerConfiguration()
+            .WriteTo.File("logs/app.log", rollingInterval: RollingInterval.Day)
+            .CreateLogger();
+
+            builder.Host.UseSerilog();
 
             var app = builder.Build();
 
@@ -28,6 +40,8 @@ namespace AvalphaTechnologies.CommissionCalculator
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+
+            app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 
             app.UseHttpsRedirection();
 
