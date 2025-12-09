@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "avalpha.models", "..\avalph
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "avalpha.validators", "..\avalpha.validators\avalpha.validators.csproj", "{A32F770F-F0B1-4829-ADA6-CA6F96A942BE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UnitTestingCommissionProject", "..\UnitTestingCommissionProject\UnitTestingCommissionProject.csproj", "{60C9ABBF-3EE3-448A-AE85-EE861B0545CC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -33,6 +35,10 @@ Global
 		{A32F770F-F0B1-4829-ADA6-CA6F96A942BE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A32F770F-F0B1-4829-ADA6-CA6F96A942BE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A32F770F-F0B1-4829-ADA6-CA6F96A942BE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{60C9ABBF-3EE3-448A-AE85-EE861B0545CC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{60C9ABBF-3EE3-448A-AE85-EE861B0545CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{60C9ABBF-3EE3-448A-AE85-EE861B0545CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{60C9ABBF-3EE3-448A-AE85-EE861B0545CC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
