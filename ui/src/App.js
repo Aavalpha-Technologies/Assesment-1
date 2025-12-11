@@ -1,6 +1,7 @@
 import logo from './logo.png';
 import './App.css';
 import { useState } from 'react';
+import { calculateCommission } from './services/ApiService';
 
 function App() {
   const [formData, setFormData] = useState({
@@ -27,24 +28,33 @@ function App() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // TODO: Replace with actual API call to backend
-    setTimeout(() => {
-      // Mock calculation for now
-      const localCommission = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.20;
-      const foreignCommission = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.35;
-      const avalphaTechnologiesTotal = localCommission + foreignCommission;
-      
-      const competitorLocal = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.02;
-      const competitorForeign = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.0755;
-      const competitorTotal = competitorLocal + competitorForeign;
-      
-      setResults({
-        avalphaTechnologiesCommission: avalphaTechnologiesTotal.toFixed(2),
-        competitorCommission: competitorTotal.toFixed(2)
-      });
+
+    const local = parseInt(formData.localSalesCount || 0);
+    const foreign = parseInt(formData.foreignSalesCount || 0);
+    const avg = parseFloat(formData.averageSaleAmount || 0);
+
+    //validating inputs
+    if (local < 0 || foreign < 0 || avg < 0) {
+      alert("Inputs must be non-negative numbers");
       setIsLoading(false);
-    }, 1000);
+      return;
+    }
+    try {
+      const res = await calculateCommission({
+        localSalesCount: local,
+        foreignSalesCount: foreign,
+        averageSaleAmount: avg
+      });
+
+      setResults({
+        avalphaTechnologiesCommission: parseFloat(res.avalphaTechnologiesCommissionAmount).toFixed(2),
+        competitorCommission: parseFloat(res.competitorCommissionAmount).toFixed(2)
+      });
+    } catch (err) {
+      alert(err.message || "Error calling backend API");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -68,7 +78,7 @@ function App() {
                   type="number" 
                   id="localSalesCount"
                   name="localSalesCount"
-                  value={formData.localSalesCount}
+                  value={formData.localSalesCount || 0}
                   onChange={handleInputChange}
                   placeholder="Enter number of local sales"
                   required
@@ -81,7 +91,7 @@ function App() {
                   type="number" 
                   id="foreignSalesCount"
                   name="foreignSalesCount"
-                  value={formData.foreignSalesCount}
+                  value={formData.foreignSalesCount || 0}
                   onChange={handleInputChange}
                   placeholder="Enter number of foreign sales"
                   required
@@ -95,7 +105,7 @@ function App() {
                   step="0.01"
                   id="averageSaleAmount"
                   name="averageSaleAmount"
-                  value={formData.averageSaleAmount}
+                  value={formData.averageSaleAmount || 0}
                   onChange={handleInputChange}
                   placeholder="Enter average sale amount"
                   required
@@ -107,7 +117,7 @@ function App() {
                 className={`calculate-btn ${isLoading ? 'loading' : ''}`}
                 disabled={isLoading}
               >
-                {isLoading ? 'Calculating...' : 'Calculate Commission'}
+                {isLoading ? 'Calculating...' : 'Calculate Commission!'}
               </button>
             </form>
           </div>
