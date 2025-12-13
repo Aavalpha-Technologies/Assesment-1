@@ -32,7 +32,7 @@ namespace AvalphaTechnologies.CommissionCalculator
             });
 
             builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
-
+            builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -46,7 +46,6 @@ namespace AvalphaTechnologies.CommissionCalculator
             app.UseHttpsRedirection();
             app.UseCors();
             app.UseAuthorization();
-          
 
 
             app.MapControllers();
