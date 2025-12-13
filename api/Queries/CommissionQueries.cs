@@ -8,7 +8,7 @@ namespace AvalphaTechnologies.CommissionCalculator.Queries;
 public class CalculateCommissionQuery : CommissionCalculationRequest, IRequest<CommissionCalculationResponse>;
 
 
-internal class
+public class
     CalculateCommissionQueryHandler : IRequestHandler<CalculateCommissionQuery, CommissionCalculationResponse>
 {
     public Task<CommissionCalculationResponse> Handle(

@@ -10,9 +10,9 @@ public class CommissionCalculationRequest
     public decimal AverageSaleAmount { get; set; }
 }
 
-public class CommissionCalculationResponseValidator : AbstractValidator<CommissionCalculationRequest>
+public class CommissionCalculationRequestValidator : AbstractValidator<CommissionCalculationRequest>
 {
-    public  CommissionCalculationResponseValidator()
+    public  CommissionCalculationRequestValidator()
     {
         RuleFor(x => x.LocalSalesCount).GreaterThanOrEqualTo(0).WithMessage("LocalSalesCount must be greater than or equal 0");
         RuleFor(x => x.ForeignSalesCount).GreaterThanOrEqualTo(0).WithMessage("ForeignSalesCount must be greater than or equal 0");
