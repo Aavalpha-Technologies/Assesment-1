@@ -1,5 +1,6 @@
 
-namespace AvalphaTechnologies.CommissionCalculator
+using AvalphaTechnologies.Services;
+namespace AvalphaTechnologies.Api
 {
     public class Program
     {
@@ -7,16 +8,27 @@ namespace AvalphaTechnologies.CommissionCalculator
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            // Add CORS policy
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowReactApp", policy =>
+                {
+                    policy.WithOrigins("http://localhost:3000") // your React dev URL
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
+            });
 
+            builder.Services.AddScoped<ICommissionCalculator, CommissionCalculator>();
             builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // Use CORS BEFORE Authorization
+            app.UseCors("AllowReactApp");
+
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
@@ -24,13 +36,11 @@ namespace AvalphaTechnologies.CommissionCalculator
             }
 
             app.UseHttpsRedirection();
-
             app.UseAuthorization();
-
-
             app.MapControllers();
 
             app.Run();
+
         }
     }
 }

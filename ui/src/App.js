@@ -1,6 +1,7 @@
 import logo from './logo.png';
 import './App.css';
 import { useState } from 'react';
+import axios from "axios";
 
 function App() {
   const [formData, setFormData] = useState({
@@ -24,28 +25,29 @@ function App() {
     }));
   };
 
-  const handleSubmit = async (e) => {
+ const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // TODO: Replace with actual API call to backend
-    setTimeout(() => {
-      // Mock calculation for now
-      const localCommission = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.20;
-      const foreignCommission = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.35;
-      const avalphaTechnologiesTotal = localCommission + foreignCommission;
-      
-      const competitorLocal = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.02;
-      const competitorForeign = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.0755;
-      const competitorTotal = competitorLocal + competitorForeign;
-      
+
+    try {
+      const response = await axios.post(
+        "https://localhost:5000/Commision",
+        {
+          localSalesCount: parseInt(formData.localSalesCount),
+          foreignSalesCount: parseInt(formData.foreignSalesCount),
+          averageSaleAmount: parseFloat(formData.averageSaleAmount)
+        }
+      );
+
       setResults({
-        avalphaTechnologiesCommission: avalphaTechnologiesTotal.toFixed(2),
-        competitorCommission: competitorTotal.toFixed(2)
+        avalphaTechnologiesCommission: response.data.avalphaTechnologiesCommissionAmount,
+        competitorCommission: response.data.competitorCommissionAmount
       });
-      setIsLoading(false);
-    }, 1000);
-  };
+    } catch (error) {
+      console.error("API error:", error);
+    }
+    setIsLoading(false);
+};
 
   return (
     <div className="App">
