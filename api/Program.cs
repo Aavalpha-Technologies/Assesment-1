@@ -19,6 +19,7 @@ namespace AvalphaTechnologies.CommissionCalculator
             var allowedOrigins = builder.Configuration
                 .GetSection("appSettings:allowedOrigins")
                 .Get<string[]>() ?? Array.Empty<string>();
+            var port = builder.Configuration.GetValue<int>("appSettings:port");
 
 
             builder.Services.AddCors(options =>
@@ -39,11 +40,13 @@ namespace AvalphaTechnologies.CommissionCalculator
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
+                app.Urls.Add($"http://localhost:{port}");
             }
 
             app.UseHttpsRedirection();
             app.UseCors();
             app.UseAuthorization();
+          
 
 
             app.MapControllers();

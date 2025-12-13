@@ -1,6 +1,7 @@
 import logo from './logo.png';
 import './App.css';
 import { useState } from 'react';
+import { calculate } from './apis/commission';
 
 function App() {
   const [formData, setFormData] = useState({
@@ -15,9 +16,15 @@ function App() {
   });
 
   const [isLoading, setIsLoading] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+    if (value < 0) {
+      setErrors(prev => ({ ...prev, [name]: 'Value cannot be negative' }));
+      return;
+    }
+    setErrors(prev => ({ ...prev, [name]: null }));
     setFormData(prev => ({
       ...prev,
       [name]: value
@@ -28,23 +35,17 @@ function App() {
     e.preventDefault();
     setIsLoading(true);
     
-    // TODO: Replace with actual API call to backend
-    setTimeout(() => {
-      // Mock calculation for now
-      const localCommission = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.20;
-      const foreignCommission = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.35;
-      const avalphaTechnologiesTotal = localCommission + foreignCommission;
-      
-      const competitorLocal = parseFloat(formData.localSalesCount) * parseFloat(formData.averageSaleAmount) * 0.02;
-      const competitorForeign = parseFloat(formData.foreignSalesCount) * parseFloat(formData.averageSaleAmount) * 0.0755;
-      const competitorTotal = competitorLocal + competitorForeign;
-      
+    try {
+      const data = await calculate(formData);
       setResults({
-        avalphaTechnologiesCommission: avalphaTechnologiesTotal.toFixed(2),
-        competitorCommission: competitorTotal.toFixed(2)
+        avalphaTechnologiesCommission: data.avalphaTechnologiesCommission,
+        competitorCommission: data.competitorCommission
       });
+    } catch (error) {
+      console.error('API call failed:', error);
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (
@@ -69,10 +70,12 @@ function App() {
                   id="localSalesCount"
                   name="localSalesCount"
                   value={formData.localSalesCount}
+                  min={0}
                   onChange={handleInputChange}
                   placeholder="Enter number of local sales"
                   required
                 />
+                {errors.localSalesCount && <span style={{color: 'red', fontSize: '12px'}}>{errors.localSalesCount}</span>}
               </div>
 
               <div className="form-group">
@@ -81,11 +84,13 @@ function App() {
                   type="number" 
                   id="foreignSalesCount"
                   name="foreignSalesCount"
+                  min={0}
                   value={formData.foreignSalesCount}
                   onChange={handleInputChange}
                   placeholder="Enter number of foreign sales"
                   required
                 />
+                {errors.foreignSalesCount && <span style={{color: 'red', fontSize: '12px'}}>{errors.foreignSalesCount}</span>}
               </div>
               
               <div className="form-group">
@@ -95,11 +100,13 @@ function App() {
                   step="0.01"
                   id="averageSaleAmount"
                   name="averageSaleAmount"
+                  min={0}
                   value={formData.averageSaleAmount}
                   onChange={handleInputChange}
                   placeholder="Enter average sale amount"
                   required
                 />
+                {errors.averageSaleAmount && <span style={{color: 'red', fontSize: '12px'}}>{errors.averageSaleAmount}</span>}
               </div>
 
               <button 
