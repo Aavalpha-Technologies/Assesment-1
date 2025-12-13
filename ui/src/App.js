@@ -17,6 +17,7 @@ function App() {
 
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  const [apiError, setApiError] = useState('');
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -37,11 +38,17 @@ function App() {
     
     try {
       const data = await calculate(formData);
+      if (!data.avalphaTechnologiesCommissionAmount || !data.competitorCommissionAmount) {
+        setApiError('Invalid response format from server');
+        return;
+      }
+      setApiError('');
       setResults({
-        avalphaTechnologiesCommission: data.avalphaTechnologiesCommission,
-        competitorCommission: data.competitorCommission
+        avalphaTechnologiesCommission: data.avalphaTechnologiesCommissionAmount,
+        competitorCommission: data.competitorCommissionAmount
       });
     } catch (error) {
+      setApiError('API call failed');
       console.error('API call failed:', error);
     } finally {
       setIsLoading(false);
@@ -116,6 +123,7 @@ function App() {
               >
                 {isLoading ? 'Calculating...' : 'Calculate Commission'}
               </button>
+              {apiError && <div style={{color: 'red', marginTop: '10px'}}>{apiError}</div>}
             </form>
           </div>
 
