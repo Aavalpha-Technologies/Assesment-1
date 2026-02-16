@@ -1,33 +1,79 @@
 using Microsoft.AspNetCore.Mvc;
+using AvalphaTechnologies.CommissionCalculator.Services;
+using AvalphaTechnologies.CommissionCalculator;
 
 namespace AvalphaTechnologies.CommissionCalculator.Controllers
 {
+    /// <summary>
+    /// API Controller for commission calculations
+    /// Handles HTTP requests and delegates calculation logic to CommissionCalculationService
+    /// </summary>
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/[controller]")]
     public class CommisionController : ControllerBase
     {
-        [ProducesResponseType(typeof(CommissionCalculationResponse), 200)]
-        [HttpPost]
-        public IActionResult Calculate(CommissionCalculationRequest calculationRequest)
+        private readonly CommissionCalculationService _commissionService;
+
+        public CommisionController()
         {
-            return Ok(new CommissionCalculationResponse() { 
-                AvalphaTechnologiesCommissionAmount = 999,
-                CompetitorCommissionAmount = 100
-            });
+            // Initialize service
+            _commissionService = new CommissionCalculationService();
         }
-    }
 
-    public class CommissionCalculationRequest
-    {
-        public int LocalSalesCount { get; set; }
-        public int ForeignSalesCount { get; set; }
-        public decimal AverageSaleAmount { get; set; }
-    }
+        /// <summary>
+        /// Calculates sales commissions for Avalpha Technologies and competitor
+        /// POST /api/commision/calculate
+        /// </summary>
+        /// <param name="request">Commission calculation request containing sales data</param>
+        /// <returns>Commission calculation response with results</returns>
+        [HttpPost("calculate")]
+        public IActionResult Calculate([FromBody] CommissionCalculationRequest request)
+        {
+            // Null check
+            if (request == null)
+            {
+                return BadRequest("Request cannot be null");
+            }
 
-    public class CommissionCalculationResponse
-    {
-        public decimal AvalphaTechnologiesCommissionAmount { get; set; }
+            // Validate inputs using service
+            var (isValid, errorMessage) = _commissionService.ValidateInputs(
+                request.LocalSalesCount,
+                request.ForeignSalesCount,
+                request.AverageSaleAmount
+            );
 
-        public decimal CompetitorCommissionAmount { get; set; }
+            if (!isValid)
+            {
+                return BadRequest(errorMessage);
+            }
+
+            // Calculate commissions using service
+            decimal avalphaTechnologiesCommission = _commissionService.CalculateAvalphaTechnologiesCommission(
+                request.LocalSalesCount,
+                request.ForeignSalesCount,
+                request.AverageSaleAmount
+            );
+
+            decimal competitorCommission = _commissionService.CalculateCompetitorCommission(
+                request.LocalSalesCount,
+                request.ForeignSalesCount,
+                request.AverageSaleAmount
+            );
+
+            decimal competitiveAdvantage = _commissionService.CalculateCompetitiveAdvantage(
+                avalphaTechnologiesCommission,
+                competitorCommission
+            );
+
+            // Return response
+            var response = new CommissionCalculationResponse
+            {
+                AvalphaTechnologiesCommissionAmount = avalphaTechnologiesCommission,
+                CompetitorCommissionAmount = competitorCommission,
+                CompetitiveAdvantage = competitiveAdvantage
+            };
+
+            return Ok(response);
+        }
     }
 }
