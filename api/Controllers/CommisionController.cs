@@ -1,3 +1,6 @@
+using AvalphaTechnologies.CommissionCalculator.DTOs.RequestDTOs;
+using AvalphaTechnologies.CommissionCalculator.DTOs.ResponseDTOs;
+using AvalphaTechnologies.CommissionCalculator.Helpers.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AvalphaTechnologies.CommissionCalculator.Controllers
@@ -6,28 +9,26 @@ namespace AvalphaTechnologies.CommissionCalculator.Controllers
     [Route("[controller]")]
     public class CommisionController : ControllerBase
     {
-        [ProducesResponseType(typeof(CommissionCalculationResponse), 200)]
-        [HttpPost]
-        public IActionResult Calculate(CommissionCalculationRequest calculationRequest)
+        private readonly ICommissionHelper _commissionHelper;
+        public CommisionController(ICommissionHelper helper)
         {
-            return Ok(new CommissionCalculationResponse() { 
-                AvalphaTechnologiesCommissionAmount = 999,
-                CompetitorCommissionAmount = 100
+            _commissionHelper = helper;
+        }
+        [ProducesResponseType(typeof(CommissionRequestDTO), 200)]
+        [HttpPost]
+        public IActionResult Calculate(CommissionRequestDTO calculationRequest)
+        {
+            var aCommission = _commissionHelper.CalculateAvalphaTechnologiesCommission(calculationRequest);
+            var cCommission = _commissionHelper.CalculateCompetitorCommission(calculationRequest);
+
+
+            return Ok(new CommissionReponseDTO() { 
+                AvalphaTechnologiesCommissionAmount = aCommission,
+                CompetitorCommissionAmount = cCommission
             });
         }
     }
 
-    public class CommissionCalculationRequest
-    {
-        public int LocalSalesCount { get; set; }
-        public int ForeignSalesCount { get; set; }
-        public decimal AverageSaleAmount { get; set; }
-    }
 
-    public class CommissionCalculationResponse
-    {
-        public decimal AvalphaTechnologiesCommissionAmount { get; set; }
-
-        public decimal CompetitorCommissionAmount { get; set; }
-    }
+    
 }
